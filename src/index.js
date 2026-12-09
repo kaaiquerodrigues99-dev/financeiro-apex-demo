@@ -44,17 +44,17 @@ export default {async fetch(request,env){
  if(p==="/api/me"&&m==="GET")return json({user});
  if(p==="/api/state"&&m==="GET"){
  const row=await db.prepare("SELECT revision,payload,updated_at FROM apex_private_state WHERE owner=?").bind(user.id).first();
- return json(row?{revision:row.revision,state:JSON.parse(row.payload),updatedAt:row.updated_at}:{revision:0,state:null});
+ return json(row?{owner:user.id,revision:row.revision,state:JSON.parse(row.payload),updatedAt:row.updated_at}:{owner:user.id,revision:0,state:null});
  }
  if(p==="/api/history"&&m==="GET"){
  const rev=url.searchParams.get("revision");
- if(rev!==null){if(!/^\d{1,12}$/.test(rev))return json({error:"invalid_revision"},400);const row=await db.prepare("SELECT revision,payload,updated_at FROM apex_private_history WHERE owner=? AND revision=?").bind(user.id,Number(rev)).first();return row?json({revision:row.revision,state:JSON.parse(row.payload),updatedAt:row.updated_at}):json({error:"not_found"},404)}
- const r=await db.prepare("SELECT revision,updated_at,archived_at FROM apex_private_history WHERE owner=? ORDER BY revision DESC LIMIT 10").bind(user.id).all();return json({history:r.results});
+ if(rev!==null){if(!/^\d{1,12}$/.test(rev))return json({error:"invalid_revision"},400);const row=await db.prepare("SELECT revision,payload,updated_at FROM apex_private_history WHERE owner=? AND revision=?").bind(user.id,Number(rev)).first();return row?json({owner:user.id,revision:row.revision,state:JSON.parse(row.payload),updatedAt:row.updated_at}):json({error:"not_found"},404)}
+ const r=await db.prepare("SELECT revision,updated_at,archived_at FROM apex_private_history WHERE owner=? ORDER BY revision DESC LIMIT 10").bind(user.id).all();return json({owner:user.id,history:r.results});
  }
  if((p==="/api/state"&&m==="PUT")||(p==="/api/validate"&&m==="POST")){
  if(request.headers.get("Origin")!==url.origin)return json({error:"origin"},403);
  let input;try{input=await readBody(request)}catch{return json({error:"invalid_body"},400)}
- const payload=JSON.stringify(input?.state);if(!payload||enc.encode(payload).length>MAX||!validateState(input.state))return json({error:"invalid_state"},400);
+ if(input?.owner!==user.id)return json({error:'identity_changed'},403);const payload=JSON.stringify(input?.state);if(!payload||enc.encode(payload).length>MAX||!validateState(input.state))return json({error:"invalid_state"},400);
  if(p==="/api/validate")return json({valid:true});
  const rev=input.revision,op=input.operationId;
  if(!Number.isSafeInteger(rev)||rev<0||rev>1e12||typeof op!=="string"||!/^[a-f0-9-]{36}$/.test(op))return json({error:"invalid_revision"},400);

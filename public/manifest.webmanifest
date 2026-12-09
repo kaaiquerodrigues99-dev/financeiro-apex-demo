@@ -1,6 +1,6 @@
 {
-  "name": "Financeiro APEX 3.1 — DEMO",
-  "short_name": "APEX Demo",
+  "name": "Financeiro APEX 4.0",
+  "short_name": "APEX",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
