@@ -1,5 +1,3 @@
-# Financeiro APEX 3.1 — demonstração isolada
-
-Não utilizar dados reais. Sem login, D1 ou sincronização remota. Armazenamento local do navegador. OCR depende de CDN e reconhecimento de voz da compatibilidade do navegador. Notificações não são push em segundo plano.
-
-Cloudflare Workers: projeto separado `financeiro-apex-demo`, branch `main`, raiz `/`, build vazio, deploy `npx wrangler deploy`. Não usar o Worker ou banco de produção existentes. Ativos em public/. O repositório meu-financeiro-pro permanece intacto.
+# APEX 4 — Private (branch de preparação)
+Não publicar como substituto da demonstração. Criar Worker independente financeiro-apex-private a partir desta branch. Configurar Access para todo o tráfego, com política restrita aos e-mails autorizados (preferencialmente MFA/passkey). Em Settings > Variables, definir ACCESS_TEAM_DOMAIN (https://<team>.cloudflareaccess.com) e ACCESS_AUD (Application Audience da aplicação Access). Sem token válido, todas as APIs privadas retornam 401. Não enviar credenciais por chat.
+Aplicar migrations/0001_private.sql no D1 indicado no Wrangler, antes do uso. Não contém INSERT de dados fictícios. D1 armazena snapshot JSON por identidade verificada e até 10 versões anteriores; máximo 500 KB de JSON por usuário. Controle otimista de revisão impede sobrescrita silenciosa. Backups locais devem ser guardados com segurança. Sem login próprio por senha: Access gerencia identidade. Não é auditoria de segurança certificada.
